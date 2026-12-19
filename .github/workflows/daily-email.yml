@@ -1,0 +1,36 @@
+name: Daily email brief
+
+on:
+  schedule:
+    - cron: "40 9 * * *"    # 5:40 AM Eastern in summer (EDT)
+    - cron: "40 10 * * *"   # 5:40 AM Eastern in winter (EST); the script sends from only one of the two
+  workflow_dispatch:         # "Run workflow" button: sends a brief right away (use it to test)
+
+jobs:
+  email:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install PyYAML
+
+      - name: Get the latest headlines from the data branch
+        run: |
+          mkdir -p data
+          git fetch --depth=1 origin data
+          git show FETCH_HEAD:headlines.json > data/headlines.json
+
+      - name: Build and send the email
+        env:
+          TRIGGER_SCHEDULE: ${{ github.event.schedule }}
+          EMAIL_USER: ${{ secrets.EMAIL_USER }}
+          EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          EMAIL_SMTP_HOST: ${{ secrets.EMAIL_SMTP_HOST }}
+        run: python scripts/daily_email.py

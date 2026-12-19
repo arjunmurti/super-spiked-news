@@ -890,6 +890,7 @@ sources:
     require_match: true
     publisher_from_feed: true
     interval_minutes: 30
+    enabled: false     # switched off 19 Dec 2026; delete this line to turn back on
 
   - id: newsrooms_oil_majors_gn
     name: Company newsrooms
@@ -900,6 +901,7 @@ sources:
     require_match: true
     publisher_from_feed: true
     interval_minutes: 30
+    enabled: false     # switched off 19 Dec 2026; delete this line to turn back on
 
   - id: newsrooms_equipment_gn
     name: Company newsrooms
@@ -910,6 +912,7 @@ sources:
     require_match: true
     publisher_from_feed: true
     interval_minutes: 30
+    enabled: false     # switched off 19 Dec 2026; delete this line to turn back on
 
   - id: newsrooms_na_power_gn
     name: Company newsrooms
@@ -920,6 +923,7 @@ sources:
     require_match: true
     publisher_from_feed: true
     interval_minutes: 30
+    enabled: false     # switched off 19 Dec 2026; delete this line to turn back on
 
   - id: newsrooms_mining_gn
     name: Company newsrooms
@@ -930,6 +934,7 @@ sources:
     require_match: true
     publisher_from_feed: true
     interval_minutes: 30
+    enabled: false     # switched off 19 Dec 2026; delete this line to turn back on
 
   - id: uk_proactive_gn
     name: Proactive Investors

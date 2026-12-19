@@ -754,6 +754,8 @@ def main() -> int:
             if english_only and not is_english(c["title"] + " " + c.get("summary", "")):
                 continue
             src = src_by_id.get(c["source"], {})
+            if not src and settings.get("drop_disabled_sources", True):
+                continue          # source was switched off or removed: its stored headlines go too
             sectors, subs, topics, subtopics = clf.classify(c["title"], c.get("summary", ""))
             via_learned = clf.last_learned
             broad_wire = src.get("group") == "Press Release Wire" and src.get("require_match", True)

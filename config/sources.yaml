@@ -1257,6 +1257,25 @@ sources:
     default_sector: transition/general
     interval_minutes: 30
 
+  - id: ogj_home                     # Oil & Gas Journal home-page feed
+    name: Oil & Gas Journal
+    group: Trade Press
+    type: rss
+    url: 'https://www.ogj.com/__rss/website-scheduled-content.xml?input=%7B%22sectionAlias%22%3A%22home%22%7D'
+    require_match: false
+    default_sector: oil_gas/upstream
+    interval_minutes: 30
+
+  - id: ogj_gn                       # backup in case the feed blocks GitHub's servers; duplicates are merged
+    name: Oil & Gas Journal
+    group: Trade Press
+    type: google_news
+    query: 'site:ogj.com'
+    require_match: false
+    default_sector: oil_gas/upstream
+    window: 3d
+    interval_minutes: 60
+
   - id: heatmap_gn                   # Heatmap's own feed refuses automated readers, so via Google News
     name: Heatmap
     group: Trade Press

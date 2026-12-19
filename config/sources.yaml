@@ -931,24 +931,6 @@ sources:
     publisher_from_feed: true
     interval_minutes: 30
 
-  - id: bp_newsroom_gn
-    name: bp
-    group: Company IR
-    type: google_news
-    query: 'site:bp.com'
-    window: 1d
-    require_match: true      # spam pages are hosted on the domain too; keep only real energy / company news
-    interval_minutes: 30
-
-  - id: shell_newsroom_gn
-    name: Shell
-    group: Company IR
-    type: google_news
-    query: 'site:shell.com'
-    window: 1d
-    require_match: true      # spam pages are hosted on the domain too; keep only real energy / company news
-    interval_minutes: 30
-
   - id: uk_proactive_gn
     name: Proactive Investors
     group: "Regional: UK & Europe"

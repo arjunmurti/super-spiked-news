@@ -1,0 +1,1896 @@
+# Headline sources. Add, remove or disable entries here — the next run picks them up.
+#
+# Fields
+#   id            unique, lowercase, no spaces (never reuse an old id for a different feed)
+#   name          shown in the app as the source / publisher
+#   group         used to group sources in the filter: "Press Release Wire", "News Outlet", "Company IR"
+#   type          rss         – any RSS/Atom feed URL (most company IR pages have one)
+#                 google_news – a Google News search; give `query` (use site:domain.com to pin a publisher)
+#                 html        – a plain web page; give CSS selectors (see the example at the bottom)
+#                 tickertech  – a TickerTech headline script (used by RBC Richardson Barr); give `url`, optional `timezone`
+#   url / query   where to read from
+#   require_match true  = keep only headlines that hit an energy/mining keyword (use for broad feeds)
+#                 false = keep everything (use for feeds that are already energy-only)
+#   default_sector   sub-sector applied when nothing more specific matches, e.g. mining/precious
+#   enabled       false to pause a source without deleting it
+#   interval_minutes  optional: fetch this source at most this often (e.g. 60 = hourly) to reduce load.
+#                 All Google News searches have one (15/30/60), so runs every 5 minutes don't overload Google.
+#   publisher_from_feed  optional (google_news): show the actual outlet of each result as its source
+#   energy_feed   optional: the wire's own energy/mining category. Its items still need a match, but
+#                 companies named in them are learned even when only the word "energy" matched.
+#   window        optional (google_news): how far back to search, e.g. 1d (default from settings.yaml). Shorter = fewer
+#                 results competing for Google's ~100-result cap per search.
+#
+# The app's "Sources" panel shows whether every feed worked on the last run.
+
+sources:
+  # ───────────── Press release wires (primary sources) ─────────────
+  - id: prn_energy
+    name: PR Newswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.prnewswire.com/rss/energy-latest-news/energy-latest-news-list.rss
+    require_match: true
+    energy_feed: true     # wire's energy category: still needs an energy match, but teaches the learner
+
+  - id: prn_utilities
+    name: PR Newswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.prnewswire.com/rss/utilities-latest-news/utilities-latest-news-list.rss
+    require_match: true
+    energy_feed: true
+
+  # PR Newswire backup via Google News: catches releases that scroll off the feeds during the
+  # 8:00 a.m. ET burst, when dozens of releases go out at the same moment.
+  - id: prn_gas_oil_gn
+    name: PR Newswire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:prnewswire.com ("natural gas" OR LNG OR oil OR crude OR pipeline OR midstream OR refinery OR drilling)'
+    window: 1d
+    require_match: true
+    interval_minutes: 15
+
+  - id: prn_power_gn
+    name: PR Newswire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:prnewswire.com (utility OR utilities OR "power plant" OR electricity OR solar OR wind OR nuclear OR "energy storage" OR grid)'
+    window: 1d
+    require_match: true
+    interval_minutes: 15
+
+  - id: prn_mining_gn
+    name: PR Newswire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:prnewswire.com (mining OR gold OR silver OR copper OR lithium OR uranium OR "rare earth" OR nickel)'
+    window: 1d
+    require_match: true
+    interval_minutes: 30
+
+  - id: prn_heavy_industry
+    name: PR Newswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.prnewswire.com/rss/heavy-industry-manufacturing-latest-news/heavy-industry-manufacturing-latest-news-list.rss
+    require_match: true
+
+  - id: prn_environment
+    name: PR Newswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.prnewswire.com/rss/environment-latest-news/environment-latest-news-list.rss
+    require_match: true
+
+  - id: prn_all
+    name: PR Newswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.prnewswire.com/rss/news-releases-list.rss
+    require_match: true
+
+  - id: gnw_energy
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.globenewswire.com/RssFeed/industry/1-Energy/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Energy
+    require_match: false
+    default_sector: transition/general
+    enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
+
+  - id: gnw_integrated_og
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.globenewswire.com/RssFeed/industry/537-Integrated%20Oil%20%26%20Gas/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Integrated%20Oil%20and%20Gas
+    require_match: false
+    default_sector: oil_gas/upstream
+    enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
+
+  - id: gnw_ep
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.globenewswire.com/RssFeed/industry/533-Exploration%20%26%20Production/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Exploration%20and%20Production
+    require_match: false
+    default_sector: oil_gas/upstream
+    enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
+
+  - id: gnw_ofs
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.globenewswire.com/RssFeed/industry/573-Oil%20Equipment%20%26%20Services/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Oil%20Equipment%20and%20Services
+    require_match: false
+    default_sector: oil_gas/ofs
+    enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
+
+  - id: gnw_pipelines
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.globenewswire.com/RssFeed/industry/577-Pipelines/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Pipelines
+    require_match: false
+    default_sector: oil_gas/midstream
+    enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
+
+  - id: gnw_alt_fuels
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.globenewswire.com/RssFeed/industry/587-Alternative%20Fuels/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Alternative%20Fuels
+    require_match: false
+    default_sector: transition/biofuels
+    enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
+
+  - id: gnw_renewable_equip
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.globenewswire.com/RssFeed/industry/583-Renewable%20Energy%20Equipment/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Renewable%20Energy%20Equipment
+    require_match: false
+    default_sector: power/renewables
+    enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
+
+  - id: gnw_general_mining
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.globenewswire.com/RssFeed/industry/1775-General%20Mining/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20General%20Mining
+    require_match: false
+    default_sector: mining/mining_general
+    enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
+
+  - id: gnw_gold
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.globenewswire.com/RssFeed/industry/1777-Gold%20Mining/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Gold%20Mining
+    require_match: false
+    default_sector: mining/precious
+    enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
+
+  - id: gnw_precious
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.globenewswire.com/RssFeed/industry/1779-Platinum%20%26%20Precious%20Metals/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Platinum%20and%20Precious%20Metals
+    require_match: false
+    default_sector: mining/precious
+    enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
+
+  - id: gnw_nonferrous
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.globenewswire.com/RssFeed/industry/1755-Nonferrous%20Metals/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Nonferrous%20Metals
+    require_match: false
+    default_sector: mining/base_metals
+    enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
+
+  - id: gnw_copper
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.globenewswire.com/RssFeed/industry/55102040-Copper/feedTitle/GlobeNewswire%20-%20Industry%20News%20on%20Copper
+    require_match: false
+    default_sector: mining/base_metals
+    enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
+
+  - id: gnw_ma
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.globenewswire.com/RssFeed/subjectcode/27-Mergers%20And%20Acquisitions/feedTitle/GlobeNewswire%20-%20Mergers%20And%20Acquisitions
+    require_match: true
+    enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
+
+  - id: gnw_earnings
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.globenewswire.com/RssFeed/subjectcode/13-Earnings%20Releases%20And%20Operating%20Results/feedTitle/GlobeNewswire%20-%20Earnings%20Releases%20And%20Operating%20Results
+    require_match: true
+    enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
+
+  - id: gnw_financing
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.globenewswire.com/RssFeed/subjectcode/17-Financing%20Agreements/feedTitle/GlobeNewswire%20-%20Financing%20Agreements
+    require_match: true
+    enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
+
+  # GlobeNewswire refuses requests from GitHub's servers (HTTP 403), so its releases
+  # come through Google News searches pinned to globenewswire.com instead.
+  - id: gnw_oil_gas_gn
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:globenewswire.com (oil OR gas OR LNG OR pipeline OR refinery OR midstream OR drilling OR offshore)'
+    require_match: true
+    interval_minutes: 15
+
+  - id: gnw_power_gn
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:globenewswire.com (utility OR utilities OR solar OR wind OR nuclear OR hydro OR "power plant" OR "energy storage" OR renewable)'
+    require_match: true
+    interval_minutes: 15
+
+  - id: gnw_mining_gn
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:globenewswire.com (mining OR gold OR silver OR copper OR lithium OR uranium OR "rare earth" OR drilling results)'
+    require_match: true
+    interval_minutes: 15
+
+  - id: gnw_deals_gn
+    name: GlobeNewswire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:globenewswire.com (energy OR oil OR gas OR power OR mining) (acquisition OR merger OR offering OR notes OR financing OR results)'
+    require_match: true
+    interval_minutes: 15
+
+  # ACCESS Newswire (formerly Accesswire) has no public RSS feed, so its releases come
+  # through Google News searches pinned to its domains. Strong on junior mining and small caps.
+  - id: access_oil_gas_gn
+    name: ACCESS Newswire
+    group: Press Release Wire
+    type: google_news
+    query: '(site:accessnewswire.com OR site:accesswire.com) (oil OR gas OR LNG OR pipeline OR refinery OR drilling OR offshore)'
+    require_match: true
+    interval_minutes: 15
+
+  - id: access_power_gn
+    name: ACCESS Newswire
+    group: Press Release Wire
+    type: google_news
+    query: '(site:accessnewswire.com OR site:accesswire.com) (utility OR solar OR wind OR nuclear OR hydro OR "energy storage" OR renewable OR hydrogen)'
+    require_match: true
+    interval_minutes: 15
+
+  - id: access_mining_gn
+    name: ACCESS Newswire
+    group: Press Release Wire
+    type: google_news
+    query: '(site:accessnewswire.com OR site:accesswire.com) (mining OR gold OR silver OR copper OR lithium OR uranium OR "rare earth" OR drilling)'
+    require_match: true
+    interval_minutes: 15
+
+  - id: access_deals_gn
+    name: ACCESS Newswire
+    group: Press Release Wire
+    type: google_news
+    query: '(site:accessnewswire.com OR site:accesswire.com) (energy OR oil OR gas OR mining OR metals) (acquisition OR merger OR "private placement" OR offering OR financing OR results)'
+    require_match: true
+    interval_minutes: 15
+
+  # ACCESS Newswire has no RSS feed; the collector reads its industry newsroom pages directly.
+  - id: accessnewswire_energy
+    name: ACCESS Newswire
+    group: Press Release Wire
+    type: html
+    url: https://www.accessnewswire.com/newsroom/industry/oil-gas-and-energy
+    item_selector: "h2:has(a[href*='/newsroom/en/'])"
+    title_selector: "a"
+    link_selector: "a"
+    date_from_text: true
+    timezone: America/New_York
+    require_match: true
+    energy_feed: true     # wire's energy category: still needs an energy match, but teaches the learner
+    default_sector: transition/general
+
+  - id: accessnewswire_mining
+    name: ACCESS Newswire
+    group: Press Release Wire
+    type: html
+    url: https://www.accessnewswire.com/newsroom/industry/metals-and-mining
+    item_selector: "h2:has(a[href*='/newsroom/en/'])"
+    title_selector: "a"
+    link_selector: "a"
+    date_from_text: true
+    timezone: America/New_York
+    require_match: true
+    energy_feed: true     # wire's energy category: still needs an energy match, but teaches the learner
+    default_sector: mining/mining_general
+
+  - id: accessnewswire_utilities
+    name: ACCESS Newswire
+    group: Press Release Wire
+    type: html
+    url: https://www.accessnewswire.com/newsroom/industry/utilities
+    item_selector: "h2:has(a[href*='/newsroom/en/'])"
+    title_selector: "a"
+    link_selector: "a"
+    date_from_text: true
+    timezone: America/New_York
+    require_match: true
+    energy_feed: true     # wire's energy category: still needs an energy match, but teaches the learner
+    default_sector: power/utilities
+
+  # Backup in case ACCESS Newswire blocks GitHub's servers or changes its page layout.
+  - id: accessnewswire_gn
+    name: ACCESS Newswire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:accessnewswire.com (oil OR gas OR energy OR power OR utility OR solar OR nuclear OR mining OR gold OR lithium OR uranium)'
+    require_match: true
+    interval_minutes: 15
+
+  # Business Wire energy newsroom: every release Business Wire tags "Energy", even when the
+  # headline has no energy words (e.g. "EIG to Be Acquired by HRTG").
+  - id: bw_energy_newsroom
+    name: Business Wire
+    group: Press Release Wire
+    type: html
+    url: https://www.businesswire.com/newsroom/industry/energy
+    item_selector: "a[href*='/news/home/']"
+    title_selector: "h2, h3"
+    link_selector: "a"
+    date_from_text: true
+    timezone: America/New_York
+    require_match: false
+    default_sector: transition/general
+    enabled: false    # Business Wire blocks GitHub servers (403); covered by the Google News searches below
+
+  # Business Wire deals and financings: catches releases whose headline names a watchlist company
+  # but has no energy words (e.g. "Targa Resources to Acquire Kinetik").
+  - id: bw_deals_gn
+    name: Business Wire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:businesswire.com (acquire OR acquisition OR merger OR "to be acquired" OR divestiture OR "joint venture" OR offering OR "senior notes" OR "private placement" OR "credit facility")'
+    window: 1d
+    require_match: true
+    interval_minutes: 15
+
+  # Energy investors (PE, infrastructure, credit funds) across the press-release wires
+  - id: investors_wires_gn
+    name: Business Wire
+    group: Press Release Wire
+    type: google_news
+    query: '(site:businesswire.com OR site:prnewswire.com OR site:globenewswire.com) ("EIG" OR "Quantum Capital" OR EnCap OR "NGP" OR "Kayne Anderson" OR Riverstone OR ArcLight OR "Energy Capital Partners" OR Carnelian OR "Pearl Energy" OR "Lime Rock" OR "First Reserve" OR Stonepeak OR "Global Infrastructure Partners")'
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 15
+
+  - id: investors_themes_gn
+    name: Business Wire
+    group: Press Release Wire
+    type: google_news
+    query: '(site:businesswire.com OR site:prnewswire.com OR site:globenewswire.com) ("energy private equity" OR "infrastructure fund" OR "energy transition fund" OR "energy-focused" OR "portfolio company" energy OR "final close" energy)'
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 30
+    enabled: false    # query too complex: Google News kept rate-limiting it (429); split into the two below
+
+  - id: investors_funds_gn
+    name: Business Wire
+    group: Press Release Wire
+    type: google_news
+    query: '(site:businesswire.com OR site:prnewswire.com OR site:globenewswire.com) ("infrastructure fund" OR "energy transition fund" OR "energy private equity")'
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 30
+
+  - id: investors_closes_gn
+    name: Business Wire
+    group: Press Release Wire
+    type: google_news
+    query: '(site:businesswire.com OR site:prnewswire.com OR site:globenewswire.com) ("final close" OR "portfolio company") energy'
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 30
+
+  - id: investors_news_gn
+    name: Reuters
+    group: News Outlet
+    type: google_news
+    query: '(site:reuters.com OR site:bloomberg.com OR site:wsj.com OR site:ft.com) ("private equity" OR "infrastructure fund" OR "hedge fund" OR "activist") (energy OR oil OR gas OR power OR utility OR mining OR LNG OR pipeline)'
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 30
+
+  # Canada Newswire (newswire.ca): PR Newswire's Canadian site. Many TSX-listed energy and
+  # mining companies publish here only. Same platform as PR Newswire, so the same feed layout.
+  - id: cnw_energy
+    name: Canada Newswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.newswire.ca/rss/energy-latest-news/energy-latest-news-list.rss
+    require_match: true
+    energy_feed: true     # wire's energy category: still needs an energy match, but teaches the learner
+
+  - id: cnw_all
+    name: Canada Newswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.newswire.ca/rss/news-releases-list.rss
+    require_match: true
+
+  - id: cnw_energy_gn
+    name: Canada Newswire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:newswire.ca (oil OR gas OR LNG OR pipeline OR energy OR utility OR power OR solar OR wind OR nuclear OR hydro)'
+    require_match: true
+    interval_minutes: 15
+
+  - id: cnw_mining_gn
+    name: Canada Newswire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:newswire.ca (mining OR gold OR silver OR copper OR lithium OR uranium OR "rare earth" OR drilling OR TSX)'
+    require_match: true
+    interval_minutes: 15
+
+  - id: cnw_deals_gn
+    name: Canada Newswire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:newswire.ca (acquire OR acquisition OR arrangement OR merger OR debentures OR notes OR "bought deal" OR "private placement" OR dividend OR results)'
+    require_match: true
+
+  # ── Routine corporate filings: buy-backs, own-share transactions, dividends, notices ──
+  # Headlines like "Equinor ASA: Share buy-back" or "TotalEnergies SE: Transactions in Own Shares"
+  # have no energy words; they are kept only when they name a watchlist or learned company.
+  - id: wires_buybacks_gn
+    name: Press Release Wires
+    group: Press Release Wire
+    type: google_news
+    query: '(site:businesswire.com OR site:globenewswire.com OR site:prnewswire.com) ("buy-back" OR buyback OR "own shares" OR "share repurchase" OR "treasury shares")'
+    window: 1d
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 30
+
+  - id: wires_corporate_gn
+    name: Press Release Wires
+    group: Press Release Wire
+    type: google_news
+    query: '(site:businesswire.com OR site:globenewswire.com OR site:prnewswire.com) (dividend OR "voting rights" OR "managers'' transactions" OR PDMR OR "notice of" OR "annual general meeting")'
+    window: 1d
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  # ── Largest energy & mining companies by name (catches any release from them, whatever the headline) ──
+  - id: majors_1_gn
+    name: Press Release Wires
+    group: Press Release Wire
+    type: google_news
+    query: '(site:businesswire.com OR site:globenewswire.com OR site:prnewswire.com) ("ExxonMobil" OR "Chevron" OR "Shell plc" OR "BP p.l.c." OR "TotalEnergies" OR "Equinor" OR "Eni" OR "Repsol" OR "Petrobras" OR "ConocoPhillips" OR "Occidental" OR "EOG Resources" OR "Aker BP" OR "OMV" OR "Woodside")'
+    window: 1d
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  - id: majors_2_gn
+    name: Press Release Wires
+    group: Press Release Wire
+    type: google_news
+    query: '(site:businesswire.com OR site:globenewswire.com OR site:prnewswire.com) ("Santos" OR "Canadian Natural" OR "Suncor" OR "Cenovus" OR "Enbridge" OR "TC Energy" OR "Kinder Morgan" OR "Williams Companies" OR "Energy Transfer" OR "Enterprise Products" OR "Cheniere" OR "SLB" OR "Halliburton" OR "Baker Hughes" OR "Valero")'
+    window: 1d
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  - id: majors_3_gn
+    name: Press Release Wires
+    group: Press Release Wire
+    type: google_news
+    query: '(site:businesswire.com OR site:globenewswire.com OR site:prnewswire.com) ("Marathon Petroleum" OR "Phillips 66" OR "NextEra" OR "Duke Energy" OR "Southern Company" OR "Iberdrola" OR "Enel" OR "Engie" OR "RWE" OR "Orsted" OR "Vestas" OR "Siemens Energy" OR "GE Vernova" OR "Constellation Energy" OR "Vistra")'
+    window: 1d
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  - id: majors_4_gn
+    name: Press Release Wires
+    group: Press Release Wire
+    type: google_news
+    query: '(site:businesswire.com OR site:globenewswire.com OR site:prnewswire.com) ("BHP" OR "Rio Tinto" OR "Glencore" OR "Anglo American" OR "Vale S.A." OR "Freeport-McMoRan" OR "Newmont" OR "Barrick" OR "Agnico Eagle" OR "Teck Resources" OR "Cameco" OR "Albemarle" OR "Fortescue" OR "South32" OR "Antofagasta")'
+    window: 1d
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  # Business Wire's own RSS links are per-account; Google News pinned to businesswire.com
+  # gives the same releases. If you create official Business Wire feeds, add them as type: rss.
+    enabled: false    # GlobeNewswire blocks GitHub servers (403); replaced by Google News below
+
+  - id: bw_oil_gas
+    name: Business Wire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:businesswire.com (oil OR gas OR LNG OR pipeline OR refinery OR midstream OR drilling OR offshore)'
+    require_match: true
+    interval_minutes: 15
+    enabled: false    # too broad: Google News returns only ~100 results per search, so releases were missed
+
+  - id: bw_gas_lng
+    name: Business Wire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:businesswire.com ("natural gas" OR LNG OR "gas supply" OR "gas field" OR "gas sales" OR regasification)'
+    window: 1d
+    require_match: true
+    interval_minutes: 15
+
+  - id: bw_oil
+    name: Business Wire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:businesswire.com (oil OR crude OR upstream OR offshore OR "oil field" OR barrels)'
+    window: 1d
+    require_match: true
+    interval_minutes: 15
+
+  - id: bw_midstream_refining
+    name: Business Wire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:businesswire.com (pipeline OR midstream OR refinery OR refining OR drilling OR oilfield OR petrochemical)'
+    window: 1d
+    require_match: true
+    interval_minutes: 15
+
+  - id: bw_power
+    name: Business Wire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:businesswire.com (utility OR utilities OR solar OR wind OR nuclear OR hydro OR "power plant" OR "energy storage" OR renewable)'
+    window: 1d
+    require_match: true
+    interval_minutes: 15
+
+  - id: bw_mining
+    name: Business Wire
+    group: Press Release Wire
+    type: google_news
+    query: 'site:businesswire.com (mining OR gold OR silver OR copper OR lithium OR uranium OR "rare earth")'
+    window: 1d
+    require_match: true
+    interval_minutes: 15
+
+  # ───────────── News outlets ─────────────
+  - id: reuters_energy
+    name: Reuters
+    group: News Outlet
+    type: google_news
+    query: 'site:reuters.com (oil OR gas OR LNG OR OPEC OR refinery OR pipeline OR shale OR drilling)'
+    require_match: true
+    interval_minutes: 15
+
+  - id: reuters_power
+    name: Reuters
+    group: News Outlet
+    type: google_news
+    query: 'site:reuters.com (utility OR power OR electricity OR solar OR wind OR nuclear OR renewable OR grid)'
+    require_match: true
+    interval_minutes: 15
+
+  - id: reuters_mining
+    name: Reuters
+    group: News Outlet
+    type: google_news
+    query: 'site:reuters.com (mining OR miner OR gold OR copper OR lithium OR uranium OR "rare earths" OR nickel)'
+    require_match: true
+    interval_minutes: 15
+
+  - id: reuters_deals
+    name: Reuters
+    group: News Outlet
+    type: google_news
+    query: 'site:reuters.com (energy OR oil OR power OR mining) (acquire OR merger OR deal OR IPO OR bonds OR earnings)'
+    require_match: true
+    interval_minutes: 15
+
+  - id: bloomberg_markets
+    name: Bloomberg
+    group: News Outlet
+    type: rss
+    url: https://feeds.bloomberg.com/markets/news.rss
+    require_match: true
+
+  - id: bloomberg_energy_gn
+    name: Bloomberg
+    group: News Outlet
+    type: google_news
+    query: 'site:bloomberg.com (oil OR gas OR LNG OR power OR utility OR solar OR nuclear OR mining OR copper OR gold)'
+    require_match: true
+    interval_minutes: 30
+
+  - id: wsj_markets
+    name: WSJ
+    group: News Outlet
+    type: rss
+    url: https://feeds.content.dowjones.io/public/rss/RSSMarketsMain
+    require_match: true
+
+  - id: wsj_business
+    name: WSJ
+    group: News Outlet
+    type: rss
+    url: https://feeds.content.dowjones.io/public/rss/WSJcomUSBusiness
+    require_match: true
+
+  - id: wsj_energy_gn
+    name: WSJ
+    group: News Outlet
+    type: google_news
+    query: 'site:wsj.com (oil OR gas OR LNG OR power OR utility OR solar OR nuclear OR mining OR energy)'
+    require_match: true
+    interval_minutes: 30
+
+  - id: ft_energy
+    name: Financial Times
+    group: News Outlet
+    type: rss
+    url: https://www.ft.com/companies/energy?format=rss
+    require_match: false
+    default_sector: transition/general
+
+  - id: ft_commodities
+    name: Financial Times
+    group: News Outlet
+    type: rss
+    url: https://www.ft.com/commodities?format=rss
+    require_match: true
+
+  - id: ft_energy_gn
+    name: Financial Times
+    group: News Outlet
+    type: google_news
+    query: 'site:ft.com (oil OR gas OR LNG OR power OR utility OR renewables OR nuclear OR mining OR energy)'
+    require_match: true
+    interval_minutes: 30
+
+  # Chapter 11 filing alerts and case summaries (all industries; only energy/mining-related cases are kept)
+  - id: bondoro
+    name: Bondoro
+    group: News Outlet
+    type: rss
+    url: https://bondoro.com/rss/
+    require_match: true
+
+  - id: nyt_business
+    name: New York Times
+    group: News Outlet
+    type: rss
+    url: https://rss.nytimes.com/services/xml/rss/nyt/Business.xml
+    require_match: true
+
+  - id: nyt_climate
+    name: New York Times
+    group: News Outlet
+    type: rss
+    url: https://rss.nytimes.com/services/xml/rss/nyt/Climate.xml
+    require_match: true
+
+  # Hart Energy: energy trade publication, no public RSS → Google News
+  - id: hart_energy_gn
+    name: Hart Energy
+    group: News Outlet
+    type: google_news
+    query: 'site:hartenergy.com'
+    require_match: false
+    default_sector: oil_gas/upstream
+    interval_minutes: 30
+
+  # Yahoo Finance: its general news feeds were shut down in Oct 2026; per-ticker headline feeds still work.
+  # Each feed returns ~20 recent stories for the listed tickers — edit the symbols to match your coverage.
+  - id: yahoo_upstream
+    name: Yahoo Finance
+    group: News Outlet
+    type: rss
+    url: https://feeds.finance.yahoo.com/rss/2.0/headline?s=XOM,CVX,COP,OXY,EOG,DVN,FANG,EQT,EXE,CTRA&region=US&lang=en-US
+    require_match: true
+    enabled: false    # Yahoo rate-limits GitHub servers (429); covered by yahoo_energy_gn
+
+  - id: yahoo_midstream_ofs
+    name: Yahoo Finance
+    group: News Outlet
+    type: rss
+    url: https://feeds.finance.yahoo.com/rss/2.0/headline?s=KMI,WMB,ET,EPD,OKE,LNG,SLB,HAL,BKR,MPC,VLO,PSX&region=US&lang=en-US
+    require_match: true
+    enabled: false    # Yahoo rate-limits GitHub servers (429); covered by yahoo_energy_gn
+
+  - id: yahoo_power
+    name: Yahoo Finance
+    group: News Outlet
+    type: rss
+    url: https://feeds.finance.yahoo.com/rss/2.0/headline?s=NEE,DUK,SO,D,AEP,EXC,VST,CEG,NRG,TLN,FSLR,GEV&region=US&lang=en-US
+    require_match: true
+    enabled: false    # Yahoo rate-limits GitHub servers (429); covered by yahoo_energy_gn
+
+  - id: yahoo_mining
+    name: Yahoo Finance
+    group: News Outlet
+    type: rss
+    url: https://feeds.finance.yahoo.com/rss/2.0/headline?s=NEM,GOLD,FCX,SCCO,AEM,MP,ALB,CCJ,UEC,TECK,RIO,BHP&region=US&lang=en-US
+    require_match: true
+    enabled: false    # Yahoo rate-limits GitHub servers (429); covered by yahoo_energy_gn
+
+  - id: yahoo_energy_gn
+    name: Yahoo Finance
+    group: News Outlet
+    type: google_news
+    query: 'site:finance.yahoo.com (oil OR gas OR LNG OR utility OR power OR solar OR nuclear OR mining OR copper OR gold)'
+    require_match: true
+    interval_minutes: 30
+
+  # TechCrunch: energy tech, climate tech, fusion, batteries, startup funding
+  - id: techcrunch_climate
+    name: TechCrunch
+    group: News Outlet
+    type: rss
+    url: https://techcrunch.com/category/climate/feed/
+    require_match: true
+
+  - id: techcrunch_all
+    name: TechCrunch
+    group: News Outlet
+    type: rss
+    url: https://techcrunch.com/feed/
+    require_match: true
+
+  # ───────────── More outlets (added Dec 2026) ─────────────
+  - id: cnbc_energy
+    name: CNBC
+    group: News Outlet
+    type: rss
+    url: https://www.cnbc.com/id/19836768/device/rss/rss.html
+    require_match: false
+    default_sector: transition/general
+
+  - id: cnbc_energy_gn
+    name: CNBC
+    group: News Outlet
+    type: google_news
+    query: 'site:cnbc.com (oil OR gas OR LNG OR OPEC OR utility OR power OR solar OR nuclear OR mining OR copper OR gold)'
+    require_match: true
+    interval_minutes: 30
+
+  # Forbes has no working public energy feed → Google News
+  - id: forbes_energy_gn
+    name: Forbes
+    group: News Outlet
+    type: google_news
+    query: 'site:forbes.com (oil OR gas OR LNG OR utility OR "power grid" OR solar OR nuclear OR mining OR "energy transition")'
+    require_match: true
+    interval_minutes: 30
+
+  # Barron's old feeds stopped working in 2019 → Google News
+  - id: barrons_energy_gn
+    name: Barron's
+    group: News Outlet
+    type: google_news
+    query: 'site:barrons.com (oil OR gas OR LNG OR utility OR power OR solar OR nuclear OR mining OR copper OR gold OR energy)'
+    require_match: true
+    interval_minutes: 30
+
+  - id: economist_business
+    name: The Economist
+    group: News Outlet
+    type: rss
+    url: https://www.economist.com/business/rss.xml
+    require_match: true
+
+  - id: economist_finance
+    name: The Economist
+    group: News Outlet
+    type: rss
+    url: https://www.economist.com/finance-and-economics/rss.xml
+    require_match: true
+
+  # Motley Fool: only its earnings-call transcripts are kept (see limit_publishers in settings.yaml).
+  - id: motley_fool_transcripts
+    name: Motley Fool
+    group: News Outlet
+    type: google_news
+    query: 'site:fool.com "earnings call transcript" (oil OR gas OR LNG OR crude OR pipeline OR midstream OR refinery OR drilling OR offshore OR power OR utility OR nuclear OR solar OR mining OR uranium OR lithium OR battery)'
+    window: 3d
+    require_match: true
+    interval_minutes: 60
+
+  # Google News across ALL publishers (also covers what Google Finance shows, which has no feed).
+  # The publisher shown is the actual outlet (e.g. OilPrice.com, Axios, MarketWatch).
+  - id: gnews_energy_deals
+    name: Google News
+    group: Google News (all publishers)
+    type: google_news
+    query: '(oil OR gas OR LNG OR pipeline OR utility OR "power plant" OR solar OR wind OR nuclear OR mining OR lithium OR uranium) (acquire OR acquisition OR merger OR "to buy" OR stake OR IPO OR "share offering" OR "notes offering" OR bankruptcy OR "Chapter 11")'
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 30
+
+  - id: gnews_energy_earnings
+    name: Google News
+    group: Google News (all publishers)
+    type: google_news
+    query: '(oil OR gas OR LNG OR utility OR power OR solar OR nuclear OR mining OR copper OR gold) ("quarterly results" OR "quarter results" OR earnings OR guidance OR "profit")'
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 30
+
+  # ───────────── Regional coverage (searches run hourly to keep Google News happy) ─────────────
+  # UK & Ireland: RNS regulatory announcements have no free public feed → Investegate / LSE / Proactive via Google News
+  - id: uk_rns_energy_gn
+    name: UK RNS (Investegate)
+    group: "Regional: UK & Europe"
+    type: google_news
+    query: '(site:investegate.co.uk OR site:londonstockexchange.com) (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen)'
+    require_match: true
+    interval_minutes: 60
+
+  - id: uk_rns_mining_gn
+    name: UK RNS (Investegate)
+    group: "Regional: UK & Europe"
+    type: google_news
+    query: '(site:investegate.co.uk OR site:londonstockexchange.com) (mining OR gold OR silver OR copper OR lithium OR uranium OR nickel OR "rare earth" OR drilling)'
+    require_match: true
+    interval_minutes: 60
+
+  # UK companies by name on RNS (bp, Shell, Harbour, ...): their announcements often have no energy words
+  - id: uk_rns_energy_names_gn
+    name: UK RNS (Investegate)
+    group: "Regional: UK & Europe"
+    type: google_news
+    query: '(site:investegate.co.uk OR site:londonstockexchange.com) ("bp p.l.c." OR "BP plc" OR "Shell plc" OR "Harbour Energy" OR Centrica OR "SSE plc" OR "National Grid" OR Serica OR EnQuest OR "Ithaca Energy" OR Tullow OR Energean OR Drax OR Kistos)'
+    window: 1d
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 30
+
+  - id: uk_rns_mining_names_gn
+    name: UK RNS (Investegate)
+    group: "Regional: UK & Europe"
+    type: google_news
+    query: '(site:investegate.co.uk OR site:londonstockexchange.com) (Glencore OR "Anglo American" OR "Rio Tinto" OR Antofagasta OR Fresnillo OR "Endeavour Mining" OR Hochschild OR "Central Asia Metals" OR Kenmare OR "Pan African Resources")'
+    window: 1d
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  # Company newsrooms (everything they publish is relevant)
+  # ── Company newsrooms (news published only on the company's own website, e.g. Ørsted) ──
+  - id: newsrooms_eu_power_gn
+    name: Company newsrooms
+    group: Company IR
+    type: google_news
+    query: '(site:orsted.com OR site:rwe.com OR site:iberdrola.com OR site:enel.com OR site:engie.com OR site:edf.fr OR site:eon.com OR site:vattenfall.com OR site:fortum.com OR site:statkraft.com OR site:edp.com OR site:sse.com OR site:centrica.com OR site:nationalgrid.com)'
+    window: 1d
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 30
+
+  - id: newsrooms_oil_majors_gn
+    name: Company newsrooms
+    group: Company IR
+    type: google_news
+    query: '(site:equinor.com OR site:totalenergies.com OR site:eni.com OR site:repsol.com OR site:galp.com OR site:omv.com OR site:akerbp.com OR site:aramco.com OR site:adnoc.ae OR site:petrobras.com.br OR site:woodside.com OR site:santos.com OR site:exxonmobil.com OR site:chevron.com)'
+    window: 1d
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 30
+
+  - id: newsrooms_equipment_gn
+    name: Company newsrooms
+    group: Company IR
+    type: google_news
+    query: '(site:vestas.com OR site:siemens-energy.com OR site:gevernova.com OR site:siemensgamesa.com OR site:nordex-online.com OR site:slb.com OR site:halliburton.com OR site:bakerhughes.com OR site:technipfmc.com OR site:nov.com OR site:hitachienergy.com OR site:westinghousenuclear.com)'
+    window: 1d
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 30
+
+  - id: newsrooms_na_power_gn
+    name: Company newsrooms
+    group: Company IR
+    type: google_news
+    query: '(site:nexteraenergy.com OR site:duke-energy.com OR site:southerncompany.com OR site:dominionenergy.com OR site:aep.com OR site:exeloncorp.com OR site:constellationenergy.com OR site:vistracorp.com OR site:nrg.com OR site:xcelenergy.com OR site:entergy.com OR site:fortisinc.com)'
+    window: 1d
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 30
+
+  - id: newsrooms_mining_gn
+    name: Company newsrooms
+    group: Company IR
+    type: google_news
+    query: '(site:bhp.com OR site:riotinto.com OR site:glencore.com OR site:angloamerican.com OR site:vale.com OR site:fcx.com OR site:newmont.com OR site:barrick.com OR site:agnicoeagle.com OR site:teck.com OR site:cameco.com OR site:albemarle.com OR site:fmgl.com.au OR site:south32.net)'
+    window: 1d
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 30
+
+  - id: bp_newsroom_gn
+    name: bp
+    group: Company IR
+    type: google_news
+    query: 'site:bp.com'
+    window: 1d
+    require_match: true      # spam pages are hosted on the domain too; keep only real energy / company news
+    interval_minutes: 30
+
+  - id: shell_newsroom_gn
+    name: Shell
+    group: Company IR
+    type: google_news
+    query: 'site:shell.com'
+    window: 1d
+    require_match: true      # spam pages are hosted on the domain too; keep only real energy / company news
+    interval_minutes: 30
+
+  - id: uk_proactive_gn
+    name: Proactive Investors
+    group: "Regional: UK & Europe"
+    type: google_news
+    query: '(site:proactiveinvestors.co.uk OR site:proactiveinvestors.com) (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen OR mining OR gold OR silver OR copper OR lithium OR uranium OR nickel OR "rare earth" OR drilling)'
+    require_match: true
+    interval_minutes: 60
+
+  # Europe & Nordics: Cision News, MFN (Nordic exchange filings), Oslo NewsWeb
+  - id: eu_cision_gn
+    name: Cision News
+    group: "Regional: UK & Europe"
+    type: google_news
+    query: 'site:news.cision.com (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen OR mining OR gold OR silver OR copper OR lithium OR uranium OR nickel OR "rare earth" OR drilling)'
+    require_match: true
+    interval_minutes: 60
+
+  - id: eu_mfn_gn
+    name: MFN (Nordics)
+    group: "Regional: UK & Europe"
+    type: google_news
+    query: '(site:mfn.se OR site:newsweb.oslobors.no) (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen OR mining OR gold OR silver OR copper OR lithium OR uranium OR nickel OR "rare earth" OR drilling)'
+    require_match: true
+    interval_minutes: 60
+
+  # Australia: ASX announcements have no free public feed → Market Index / Stockhead / Proactive AU via Google News
+  - id: au_asx_mining_gn
+    name: ASX Announcements
+    group: "Regional: Asia-Pacific"
+    type: google_news
+    query: '(site:marketindex.com.au OR site:stockhead.com.au OR site:proactiveinvestors.com.au) (mining OR gold OR silver OR copper OR lithium OR uranium OR nickel OR "rare earth" OR drilling)'
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  - id: au_asx_energy_gn
+    name: ASX Announcements
+    group: "Regional: Asia-Pacific"
+    type: google_news
+    query: '(site:marketindex.com.au OR site:stockhead.com.au OR site:proactiveinvestors.com.au) (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen)'
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  - id: au_asx_query_gn
+    name: ASX Announcements
+    group: "Regional: Asia-Pacific"
+    type: google_news
+    query: '"ASX" (mining OR gold OR silver OR copper OR lithium OR uranium OR nickel OR "rare earth" OR drilling OR LNG OR oil OR gas) (acquisition OR placement OR "capital raising" OR results OR "takeover")'
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  # Asia
+  - id: asia_nikkei_gn
+    name: Nikkei Asia
+    group: "Regional: Asia-Pacific"
+    type: google_news
+    query: 'site:asia.nikkei.com (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen OR mining OR gold OR silver OR copper OR lithium OR uranium OR nickel OR "rare earth" OR drilling)'
+    require_match: true
+    interval_minutes: 60
+
+  - id: asia_india_gn
+    name: Economic Times (India)
+    group: "Regional: Asia-Pacific"
+    type: google_news
+    query: 'site:economictimes.indiatimes.com (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen)'
+    require_match: true
+    interval_minutes: 60
+
+  - id: asia_sea_gn
+    name: Business Times (Singapore)
+    group: "Regional: Asia-Pacific"
+    type: google_news
+    query: '(site:businesstimes.com.sg OR site:theedgemalaysia.com) (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen)'
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  - id: asia_scmp_gn
+    name: South China Morning Post
+    group: "Regional: Asia-Pacific"
+    type: google_news
+    query: 'site:scmp.com/business (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen)'
+    require_match: true
+    interval_minutes: 60
+
+  # Latin America
+  - id: latam_bnamericas_gn
+    name: BNamericas
+    group: "Regional: Latin America"
+    type: google_news
+    query: 'site:bnamericas.com (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen OR mining OR gold OR silver OR copper OR lithium OR uranium OR nickel OR "rare earth" OR drilling)'
+    require_match: true
+    interval_minutes: 60
+
+  - id: latam_deals_gn
+    name: Google News
+    group: "Regional: Latin America"
+    type: google_news
+    query: '(Brazil OR Mexico OR Argentina OR Chile OR Peru OR Colombia OR Guyana) (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen OR mining OR gold OR silver OR copper OR lithium OR uranium OR nickel OR "rare earth" OR drilling) (acquisition OR merger OR stake OR bond OR IPO OR auction)'
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  # Middle East & Africa
+  - id: mea_zawya_gn
+    name: Zawya
+    group: "Regional: Middle East & Africa"
+    type: google_news
+    query: 'site:zawya.com (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen OR mining OR gold OR silver OR copper OR lithium OR uranium OR nickel OR "rare earth" OR drilling)'
+    require_match: true
+    interval_minutes: 60
+
+  - id: mea_africa_gn
+    name: Mining Weekly
+    group: "Regional: Middle East & Africa"
+    type: google_news
+    query: '(site:miningweekly.com OR site:engineeringnews.co.za) (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen OR mining OR gold OR silver OR copper OR lithium OR uranium OR nickel OR "rare earth" OR drilling)'
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  - id: mea_deals_gn
+    name: Google News
+    group: "Regional: Middle East & Africa"
+    type: google_news
+    query: '(Saudi OR UAE OR Qatar OR Oman OR Egypt OR Nigeria OR "South Africa" OR Namibia OR Mozambique) (oil OR gas OR LNG OR energy OR power OR utility OR solar OR wind OR nuclear OR hydrogen OR mining OR gold OR silver OR copper OR lithium OR uranium OR nickel OR "rare earth" OR drilling) (acquisition OR stake OR bond OR IPO OR deal)'
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  # Global trade press
+  - id: trade_mining_tech
+    name: Mining Technology
+    group: Trade Press
+    type: rss
+    url: https://www.mining-technology.com/feed/
+    require_match: false
+    default_sector: mining/mining_general
+    interval_minutes: 30
+    enabled: false    # mining-technology.com blocks GitHub servers (403); covered by trade_mining_tech_gn
+
+  - id: trade_mining_tech_gn
+    name: Mining Technology
+    group: Trade Press
+    type: google_news
+    query: 'site:mining-technology.com'
+    require_match: false
+    default_sector: mining/mining_general
+    interval_minutes: 60
+
+  - id: trade_im_mining
+    name: International Mining
+    group: Trade Press
+    type: rss
+    url: https://im-mining.com/feed/
+    require_match: false
+    default_sector: mining/mining_general
+    interval_minutes: 30
+
+  - id: trade_utility_dive
+    name: Utility Dive
+    group: Trade Press
+    type: rss
+    url: https://www.utilitydive.com/feeds/news/
+    require_match: false
+    default_sector: power/utilities
+    interval_minutes: 30
+
+  - id: trade_rigzone_gn
+    name: Rigzone
+    group: Trade Press
+    type: google_news
+    query: 'site:rigzone.com'
+    require_match: true
+    interval_minutes: 60
+
+  - id: trade_offshore_gn
+    name: Offshore Energy
+    group: Trade Press
+    type: google_news
+    query: '(site:offshore-energy.biz OR site:upstreamonline.com OR site:energyvoice.com)'
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  # ───────────── Company investor relations (examples — enable or copy) ─────────────
+  # Most IR sites (Q4, Notified, GCS) publish an RSS feed — look for an "RSS" or
+  # "Email alerts" link on the press release page and paste it here as type: rss.
+  # For a company without RSS, a Google News query pinned to its newsroom works too:
+  - id: example_company_gn
+    name: ExxonMobil
+    group: Company IR
+    type: google_news
+    query: '"ExxonMobil" OR "Exxon Mobil" announces'
+    require_match: false
+    default_sector: oil_gas/upstream
+    enabled: false
+
+  # Major outlets: their own pages block scrapers and are paywalled, so these read Google News
+  # headlines pinned to each outlet (and section path where the outlet puts it in article URLs).
+  # Headline + link only. Nothing from behind the paywall is read.
+  - id: wsj_energy_oil
+    name: WSJ
+    group: News Outlet
+    type: google_news
+    query: 'site:wsj.com/business/energy-oil'
+    window: 2d
+    require_match: false
+    interval_minutes: 30
+  - id: wsj_commodities
+    name: WSJ
+    group: News Outlet
+    type: google_news
+    query: 'site:wsj.com/finance/commodities-futures (oil OR gas OR LNG OR crude OR pipeline OR midstream OR refinery OR drilling OR offshore OR power OR utility OR nuclear OR solar OR mining)'
+    window: 2d
+    require_match: true
+    interval_minutes: 30
+  - id: bbg_deals
+    name: Bloomberg
+    group: News Outlet
+    type: google_news
+    query: 'site:bloomberg.com (acquire OR acquisition OR merger OR "to be acquired" OR buyout OR divestiture OR "joint venture" OR "private equity" OR IPO OR financing OR "take private") (oil OR gas OR LNG OR crude OR pipeline OR midstream OR refinery OR drilling OR offshore OR power OR utility OR nuclear OR solar OR mining)'
+    window: 2d
+    require_match: true
+    interval_minutes: 30
+  - id: bbg_energy
+    name: Bloomberg
+    group: News Outlet
+    type: google_news
+    query: 'site:bloomberg.com (oil OR gas OR LNG OR crude OR pipeline OR midstream OR refinery OR drilling OR offshore OR power OR utility OR nuclear OR solar OR mining)'
+    window: 2d
+    require_match: true
+    interval_minutes: 30
+  - id: nyt_energy
+    name: New York Times
+    group: News Outlet
+    type: google_news
+    query: 'site:nytimes.com (oil OR gas OR LNG OR crude OR pipeline OR midstream OR refinery OR drilling OR offshore OR power OR utility OR nuclear OR solar OR mining)'
+    window: 2d
+    require_match: true
+    interval_minutes: 30
+  - id: nyt_dealbook
+    name: New York Times
+    group: News Outlet
+    type: google_news
+    query: 'site:nytimes.com (DealBook OR dealbook) (acquire OR acquisition OR merger OR "to be acquired" OR buyout OR divestiture OR "joint venture" OR "private equity" OR IPO OR financing OR "take private") (oil OR gas OR LNG OR crude OR pipeline OR midstream OR refinery OR drilling OR offshore OR power OR utility OR nuclear OR solar OR mining)'
+    window: 2d
+    require_match: true
+    interval_minutes: 30
+  - id: reuters_energy_section
+    name: Reuters
+    group: News Outlet
+    type: google_news
+    query: 'site:reuters.com/business/energy'
+    window: 2d
+    require_match: false
+    interval_minutes: 30
+  - id: themiddlemarket_energy
+    name: The Middle Market
+    group: News Outlet
+    type: google_news
+    query: 'site:themiddlemarket.com (oil OR gas OR LNG OR crude OR pipeline OR midstream OR refinery OR drilling OR offshore OR power OR utility OR nuclear OR solar OR mining)'
+    window: 2d
+    require_match: true
+    interval_minutes: 30
+  - id: energynow_mna
+    name: Energy Now
+    group: News Outlet
+    type: rss
+    url: https://energynow.com/category/topics-and-technology/mergers-and-acquisitions/feed/
+    require_match: false
+    interval_minutes: 30
+
+  # RBC Richardson Barr (headline + link only). Each tab (Upstream, Midstream, Canadian, Energy Transition)
+  # is a TickerTech headline script with its own ticker list. To add a tab: open it, View Source, find the
+  # line that starts <script language="javascript" src="https://www.tickertech.com/rb/cgi/?js=on..." and
+  # copy that address into a new entry like this one.
+  - id: rbc_upstream
+    name: RBC Richardson Barr
+    group: News Outlet
+    type: tickertech
+    url: "https://www.tickertech.com/rb/cgi/?js=on&head=1&numheadlines=100&notitle=1&tablewidth=500&a=news&ticker=XOM%2cCVX%2cSHEL%2cBP%2cCOP%2cEOG%2cFANG%2cOXY%2cDVN%2cEQT%2cEXE%2cPR%2cOVV%2cAPA%2cRRC%2cAR%2cCHRD%2cSM%2cMGY%2cMTDR%2cCNX%2cMUR%2cCRGY%2cCRC%2cCRK%2cGPOR%2cTALO%2cNOG%2cMNR%2cBKV%2cINR%2cDEC%2cHPK%2cKOS%2cREPX%2cTBN%2cTXO%2cGRNT%2cVTS%2cWTI%2cSD%2cFTW%2cREI%2cPED%2cEPM%2cAMPY%2cEP%2cSOC%2cBATL%2cPROP%2cTPL%2cVNOM%2cLB%2cBSM%2cEROK%2cPBT%2cKRP%2cDMLP%2cWHK%2cANTERO%2cRBEXTRA&i=&start=0&title=&s=&h=&t=&action=News.aspx"
+    timezone: America/New_York
+    default_sector: oil_gas/upstream
+    company_feed: true    # every item is about one of the listed company tickers, so it counts as company news
+    weak_link: true    # RBC is a pointer page: the original wire/Google News copy wins when both exist
+    require_match: false
+    interval_minutes: 30
+
+  # Plain web page with no feed: point CSS selectors at the list of releases.
+  - id: example_company_html
+    name: Example Energy Co.
+    group: Company IR
+    type: html
+    url: https://www.example.com/news
+    item_selector: "div.news-item"     # one element per release
+    title_selector: "a"                # inside the item; its text is the headline
+    link_selector: "a"                 # inside the item; its href is the link
+    date_selector: "time"              # optional; text or datetime attribute
+    require_match: false
+    enabled: false
+
+  # ═════════════════════════════════════════════════════════════════════════════════════
+  #  ADDED FOR SUPER-SPIKED NEWS SIGNAL
+  #  Sections: new outlets · Federal regulators · ISO/RTOs · State PUCs · Company-level
+  #  regulatory (SEC 8-Ks, earnings calls) · Tech/AI & data centers · Materials & chemicals ·
+  #  Industrials. Feeds marked "verified" were checked by hand on 19 Dec 2026.
+  # ═════════════════════════════════════════════════════════════════════════════════════
+
+  # ───────────── New outlets ─────────────
+  - id: canary_media                 # verified
+    name: Canary Media
+    group: Trade Press
+    type: rss
+    url: https://www.canarymedia.com/rss.rss
+    require_match: false
+    default_sector: transition/general
+    interval_minutes: 30
+
+  - id: heatmap_gn                   # Heatmap's own feed refuses automated readers, so via Google News
+    name: Heatmap
+    group: Trade Press
+    type: google_news
+    query: 'site:heatmap.news'
+    require_match: false
+    default_sector: transition/general
+    window: 3d
+    interval_minutes: 60
+
+  - id: eenews_gn
+    name: E&E News
+    group: Trade Press
+    type: google_news
+    query: 'site:eenews.net'
+    require_match: true
+    window: 2d
+    interval_minutes: 60
+
+  - id: latitude_media_gn
+    name: Latitude Media
+    group: Trade Press
+    type: google_news
+    query: 'site:latitudemedia.com'
+    require_match: false
+    default_sector: transition/general
+    window: 3d
+    interval_minutes: 60
+
+  - id: power_mag_gn
+    name: POWER Magazine
+    group: Trade Press
+    type: google_news
+    query: 'site:powermag.com'
+    require_match: false
+    default_sector: power/ipp
+    window: 3d
+    interval_minutes: 60
+
+  # ───────────── Federal regulators & government ─────────────
+  # Everything from these feeds is tagged with the "Regulatory & Policy" topic (default_topic).
+  - id: ferc_news                    # FERC has no RSS: reads the news page (verified layout: /news-events/news/<slug>)
+    name: FERC
+    group: Government & Regulators
+    type: html
+    url: https://www.ferc.gov/news-events/news
+    item_selector: 'a[href^="/news-events/news/"]'
+    date_from_text: true
+    timezone: America/New_York
+    require_match: false
+    default_sector: power/utilities
+    default_topic: regulatory/federal
+    interval_minutes: 60
+
+  - id: ferc_gn
+    name: FERC
+    group: Government & Regulators
+    type: google_news
+    query: '(site:ferc.gov OR FERC) (order OR approves OR rejects OR NOPR OR rulemaking OR "technical conference" OR complaint OR tariff OR "Order No.")'
+    require_match: false
+    default_sector: power/utilities
+    default_topic: regulatory/federal
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  - id: fedreg_ferc_rules
+    name: Federal Register
+    group: Government & Regulators
+    type: rss
+    url: 'https://www.federalregister.gov/api/v1/documents.rss?conditions%5Bagencies%5D%5B%5D=federal-energy-regulatory-commission&conditions%5Btype%5D%5B%5D=RULE&conditions%5Btype%5D%5B%5D=PRORULE'
+    require_match: false
+    default_sector: power/utilities
+    default_topic: regulatory/federal
+    interval_minutes: 120
+
+  - id: nerc_gn
+    name: NERC
+    group: Government & Regulators
+    type: google_news
+    query: '(site:nerc.com OR "North American Electric Reliability" OR NERC) (reliability OR assessment OR alert OR standard OR "winter reliability" OR "summer reliability" OR filing OR FERC)'
+    require_match: false
+    default_sector: power/storage
+    default_topic: regulatory/federal
+    publisher_from_feed: true
+    interval_minutes: 120
+
+  - id: doe_newsroom                 # DOE has no RSS: reads the newsroom page for /articles/ links
+    name: DOE
+    group: Government & Regulators
+    type: html
+    url: https://www.energy.gov/newsroom
+    item_selector: 'a[href*="/articles/"]'
+    date_from_text: true
+    timezone: America/New_York
+    require_match: false
+    default_sector: transition/policy
+    default_topic: regulatory/federal
+    interval_minutes: 60
+
+  - id: doe_gn
+    name: DOE
+    group: Government & Regulators
+    type: google_news
+    query: '("Department of Energy" OR "Energy Department" OR site:energy.gov) ("Loan Programs Office" OR LPO OR "conditional commitment" OR "loan guarantee" OR "202(c)" OR "emergency order" OR "transmission corridor" OR NIETC OR "Energy Secretary")'
+    require_match: false
+    default_sector: transition/policy
+    default_topic: regulatory/federal
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  - id: fedreg_doe_rules
+    name: Federal Register
+    group: Government & Regulators
+    type: rss
+    url: 'https://www.federalregister.gov/api/v1/documents.rss?conditions%5Bagencies%5D%5B%5D=energy-department&conditions%5Btype%5D%5B%5D=RULE&conditions%5Btype%5D%5B%5D=PRORULE'
+    require_match: false
+    default_sector: transition/policy
+    default_topic: regulatory/federal
+    interval_minutes: 120
+
+  - id: epa_news
+    name: EPA
+    group: Government & Regulators
+    type: rss
+    url: https://www.epa.gov/newsreleases/search/rss
+    require_match: true            # EPA covers much more than energy: keep only energy/industry items
+    default_topic: regulatory/federal
+    interval_minutes: 60
+
+  - id: fedreg_epa_rules
+    name: Federal Register
+    group: Government & Regulators
+    type: rss
+    url: 'https://www.federalregister.gov/api/v1/documents.rss?conditions%5Bagencies%5D%5B%5D=environmental-protection-agency&conditions%5Btype%5D%5B%5D=RULE&conditions%5Btype%5D%5B%5D=PRORULE'
+    require_match: true
+    default_topic: regulatory/federal
+    interval_minutes: 120
+
+  - id: treasury_irs_gn
+    name: Treasury / IRS
+    group: Government & Regulators
+    type: google_news
+    query: '(Treasury OR IRS OR site:irs.gov OR site:home.treasury.gov) (guidance OR notice OR "proposed regulations" OR "final regulations") ("tax credit" OR 45Y OR 48E OR 45X OR 45Q OR 45V OR 45Z OR "foreign entity of concern" OR FEOC OR "beginning of construction")'
+    require_match: false
+    default_sector: transition/policy
+    default_topic: regulatory/tax_credits
+    publisher_from_feed: true
+    interval_minutes: 120
+
+  - id: whitehouse_actions           # verified
+    name: White House
+    group: Government & Regulators
+    type: rss
+    url: https://www.whitehouse.gov/presidential-actions/feed/
+    require_match: true            # only executive actions touching a covered sector
+    default_topic: regulatory/legislation
+    interval_minutes: 60
+
+  - id: congress_public_laws
+    name: Congress (Public Laws)
+    group: Government & Regulators
+    type: rss
+    url: https://www.govinfo.gov/rss/plaw.xml
+    require_match: true
+    default_topic: regulatory/legislation
+    interval_minutes: 240
+
+  - id: congress_energy_gn
+    name: Google News
+    group: Government & Regulators
+    type: google_news
+    query: '(Congress OR Senate OR House) (passes OR "signed into law" OR "signs bill") (energy OR electricity OR utility OR "power grid" OR permitting OR "tax credit" OR nuclear OR pipeline OR "data center")'
+    require_match: true
+    default_topic: regulatory/legislation
+    publisher_from_feed: true
+    interval_minutes: 120
+
+  - id: prn_policy
+    name: PR Newswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.prnewswire.com/rss/policy-public-interest-latest-news/policy-public-interest-latest-news-list.rss
+    require_match: true
+
+  # ───────────── ISO / RTO (priority: PJM, ERCOT, CAISO, MISO; secondary: SPP, ISO-NE, NYISO) ─────────────
+  - id: pjm_inside_lines             # verified
+    name: PJM
+    group: ISO/RTO
+    type: rss
+    url: https://insidelines.pjm.com/feed/
+    require_match: false
+    default_sector: power/ipp
+    default_topic: regulatory/iso_rto
+    interval_minutes: 30
+
+  - id: isone_newswire               # verified
+    name: ISO New England
+    group: ISO/RTO
+    type: rss
+    url: https://isonewswire.com/feed/
+    require_match: false
+    default_sector: power/ipp
+    default_topic: regulatory/iso_rto
+    interval_minutes: 60
+
+  - id: iso_sites_priority_gn
+    name: ISO/RTO websites
+    group: ISO/RTO
+    type: google_news
+    query: '(site:pjm.com OR site:ercot.com OR site:caiso.com OR site:misoenergy.org)'
+    require_match: false
+    default_sector: power/ipp
+    default_topic: regulatory/iso_rto
+    publisher_from_feed: true
+    window: 3d
+    interval_minutes: 60
+
+  - id: iso_sites_secondary_gn
+    name: ISO/RTO websites
+    group: ISO/RTO
+    type: google_news
+    query: '(site:spp.org OR site:nyiso.com OR site:iso-ne.com)'
+    require_match: false
+    default_sector: power/ipp
+    default_topic: regulatory/iso_rto
+    publisher_from_feed: true
+    window: 3d
+    interval_minutes: 120
+
+  - id: iso_priority_news_gn
+    name: Google News
+    group: ISO/RTO
+    type: google_news
+    query: '(PJM OR ERCOT OR CAISO OR MISO) ("capacity auction" OR "base residual auction" OR "interconnection queue" OR interconnection OR tariff OR "large load" OR "resource adequacy" OR "transmission planning" OR FERC OR "market rules" OR reliability OR "winter storm" OR "load forecast")'
+    require_match: false
+    default_sector: power/ipp
+    default_topic: regulatory/iso_rto
+    publisher_from_feed: true
+    interval_minutes: 30
+
+  - id: iso_secondary_news_gn
+    name: Google News
+    group: ISO/RTO
+    type: google_news
+    query: '("Southwest Power Pool" OR SPP OR "ISO New England" OR "ISO-NE" OR NYISO) ("capacity auction" OR interconnection OR tariff OR "large load" OR "resource adequacy" OR "transmission planning" OR FERC OR reliability)'
+    require_match: false
+    default_sector: power/ipp
+    default_topic: regulatory/iso_rto
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  - id: rto_insider_gn
+    name: RTO Insider
+    group: ISO/RTO
+    type: google_news
+    query: 'site:rtoinsider.com'
+    require_match: false
+    default_sector: power/ipp
+    default_topic: regulatory/iso_rto
+    window: 3d
+    interval_minutes: 60
+
+  # ───────────── State utility commissions ─────────────
+  # Priority states: VA, NJ, PA, OH, IL, MI, TX, CA, GA, NC, AZ, FL, CO, MN, WI, IN, OR.
+  # Searches pair the commission names with the events that matter (rate cases, ROE, large-load
+  # tariffs, IRPs, wildfire/storm cost recovery). Few commissions publish RSS, so Google News it is.
+  - id: puc_pjm_states_gn
+    name: State PUCs
+    group: State PUCs
+    type: google_news
+    query: '("State Corporation Commission" OR "Virginia SCC" OR "Board of Public Utilities" OR "Pennsylvania Public Utility Commission" OR "PUCO" OR "Public Utilities Commission of Ohio" OR "Illinois Commerce Commission" OR "Indiana Utility Regulatory Commission" OR IURC) (rate OR rates OR tariff OR "data center" OR "large load" OR "resource plan" OR settlement OR approves OR order)'
+    require_match: false
+    default_sector: power/utilities
+    default_topic: regulatory/rate_cases
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  - id: puc_midwest_texas_gn
+    name: State PUCs
+    group: State PUCs
+    type: google_news
+    query: '("Michigan Public Service Commission" OR MPSC OR "Wisconsin Public Service Commission" OR "Minnesota Public Utilities Commission" OR "Public Utility Commission of Texas" OR PUCT OR "Texas PUC") (rate OR rates OR tariff OR "data center" OR "large load" OR "resource plan" OR settlement OR approves OR order)'
+    require_match: false
+    default_sector: power/utilities
+    default_topic: regulatory/rate_cases
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  - id: puc_west_gn
+    name: State PUCs
+    group: State PUCs
+    type: google_news
+    query: '("California Public Utilities Commission" OR CPUC OR "Arizona Corporation Commission" OR "Colorado Public Utilities Commission" OR "Oregon Public Utility Commission") (rate OR rates OR tariff OR "data center" OR "large load" OR "resource plan" OR wildfire OR settlement OR approves OR decision)'
+    require_match: false
+    default_sector: power/utilities
+    default_topic: regulatory/rate_cases
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  - id: puc_southeast_gn
+    name: State PUCs
+    group: State PUCs
+    type: google_news
+    query: '("Georgia Public Service Commission" OR "Georgia PSC" OR "North Carolina Utilities Commission" OR NCUC OR "Florida Public Service Commission" OR "Florida PSC") (rate OR rates OR tariff OR "data center" OR "large load" OR "resource plan" OR storm OR settlement OR approves OR order)'
+    require_match: false
+    default_sector: power/utilities
+    default_topic: regulatory/rate_cases
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  - id: puc_rate_cases_gn
+    name: Google News
+    group: State PUCs
+    type: google_news
+    query: '(utility OR utilities OR electric OR "Duke Energy" OR Dominion OR "Georgia Power" OR ComEd OR PG&E OR Xcel OR Entergy OR AEP) ("rate case" OR "rate increase" OR "rate hike" OR "return on equity" OR "base rates") (regulators OR commission OR approves OR settlement OR decision)'
+    require_match: false
+    default_sector: power/utilities
+    default_topic: regulatory/rate_cases
+    publisher_from_feed: true
+    interval_minutes: 30
+
+  - id: puc_large_load_gn
+    name: Google News
+    group: State PUCs
+    type: google_news
+    query: '("data center" OR "data centers" OR "large load" OR "large-load") (tariff OR "rate class" OR "rate structure" OR "minimum demand" OR commission OR regulators) (utility OR utilities OR electric)'
+    require_match: false
+    default_sector: power/utilities
+    default_topic: regulatory/large_load
+    publisher_from_feed: true
+    interval_minutes: 30
+
+  - id: puc_irp_gn
+    name: Google News
+    group: State PUCs
+    type: google_news
+    query: '("integrated resource plan" OR IRP OR "resource plan" OR "all-source RFP") (utility OR utilities OR commission OR regulators OR files OR approves)'
+    require_match: false
+    default_sector: power/utilities
+    default_topic: regulatory/planning
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  - id: puc_wildfire_storm_gn
+    name: Google News
+    group: State PUCs
+    type: google_news
+    query: '(utility OR utilities OR electric) ("wildfire mitigation plan" OR "wildfire fund" OR "wildfire liability" OR "storm cost" OR "storm recovery" OR securitization OR "public safety power shutoff")'
+    require_match: false
+    default_sector: power/utilities
+    default_topic: regulatory/wildfire_storm
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  - id: puc_legislation_gn
+    name: Google News
+    group: State PUCs
+    type: google_news
+    query: '(legislature OR "General Assembly" OR lawmakers OR "governor signs") (utility OR utilities OR "data center" OR electricity) (bill OR law) (rates OR regulation OR commission OR "large load" OR ratepayers)'
+    require_match: false
+    default_sector: power/utilities
+    default_topic: regulatory/legislation
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  # ───────────── Company-level regulatory: SEC 8-Ks and earnings calls ─────────────
+  # SEC EDGAR full-text search over recent 8-Ks from utilities (SIC 49xx) mentioning regulatory events.
+  # Set your name and email as sec_user_agent in config/settings.yaml — the SEC requires it.
+  - id: sec_8k_utility_regulatory
+    name: SEC EDGAR
+    group: SEC Filings
+    type: sec_fulltext
+    forms: [8-K]
+    days: 4
+    sic_prefixes: ["49"]
+    queries: ["rate case", "rate order", "base rates", "return on equity", "integrated resource plan", "large load", "data center tariff", "wildfire", "storm cost", "securitization", "Federal Energy Regulatory Commission", "public utility commission", "public service commission"]
+    require_match: false
+    default_sector: power/utilities
+    default_topic: regulatory/rate_cases
+    company_feed: true
+    interval_minutes: 60
+
+  - id: utility_transcripts_gn
+    name: Motley Fool
+    group: News Outlet
+    type: google_news
+    query: 'site:fool.com "earnings call transcript" ("Duke Energy" OR "Southern" OR Dominion OR "American Electric Power" OR AEP OR Exelon OR Xcel OR Entergy OR FirstEnergy OR PPL OR "Public Service Enterprise" OR PSEG OR "Edison International" OR PG&E OR DTE OR CMS OR Ameren OR WEC OR Evergy OR CenterPoint OR NiSource OR "Pinnacle West" OR "Portland General" OR Vistra OR Constellation OR NRG OR Talen OR AES OR NextEra OR Eversource OR "Con Edison" OR Sempra OR Alliant OR IDACORP OR OGE OR "Black Hills" OR Avista)'
+    window: 7d
+    require_match: false
+    default_sector: power/utilities
+    default_topic: earnings/calls
+    interval_minutes: 120
+
+  - id: utility_call_commentary_gn
+    name: Google News
+    group: News Outlet
+    type: google_news
+    query: '(utility OR utilities OR "power producer") ("earnings call" OR "conference call" OR "on the call") ("rate case" OR regulators OR "data center" OR "large load" OR "return on equity" OR FERC OR PJM OR ERCOT OR "capacity auction")'
+    require_match: false
+    default_sector: power/utilities
+    default_topic: regulatory/rate_cases
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  # ───────────── Tech, AI & data centers ─────────────
+  - id: dcd                          # verified
+    name: Data Center Dynamics
+    group: Trade Press
+    type: rss
+    url: https://www.datacenterdynamics.com/en/rss/
+    require_match: false
+    default_sector: tech/data_centers
+    interval_minutes: 30
+
+  - id: dc_frontier_gn
+    name: Data Center Frontier
+    group: Trade Press
+    type: google_news
+    query: '(site:datacenterfrontier.com OR site:datacenterknowledge.com)'
+    require_match: false
+    default_sector: tech/data_centers
+    publisher_from_feed: true
+    window: 3d
+    interval_minutes: 60
+
+  - id: semianalysis_gn
+    name: SemiAnalysis
+    group: Trade Press
+    type: google_news
+    query: '(site:semianalysis.com OR site:newsletter.semianalysis.com)'
+    require_match: false
+    default_sector: tech/semis
+    window: 7d
+    interval_minutes: 240
+
+  - id: prn_business_tech
+    name: PR Newswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.prnewswire.com/rss/business-technology-latest-news/business-technology-latest-news-list.rss
+    require_match: true
+
+  - id: wires_tech_gn
+    name: Press Release Wires
+    group: Press Release Wire
+    type: google_news
+    query: '(site:businesswire.com OR site:globenewswire.com OR site:prnewswire.com) ("data center" OR "data centers" OR semiconductor OR GPU OR hyperscale OR "AI infrastructure" OR "liquid cooling")'
+    require_match: true
+    interval_minutes: 30
+
+  - id: reuters_tech_gn
+    name: Reuters
+    group: News Outlet
+    type: google_news
+    query: 'site:reuters.com ("data center" OR "data centers" OR semiconductor OR chipmaker OR Nvidia OR TSMC OR hyperscaler OR "AI spending" OR "AI infrastructure" OR OpenAI)'
+    require_match: true
+    interval_minutes: 30
+
+  - id: majors_outlets_tech_gn
+    name: Google News
+    group: News Outlet
+    type: google_news
+    query: '(site:bloomberg.com OR site:wsj.com OR site:ft.com OR site:cnbc.com OR site:theinformation.com) ("data center" OR "data centers" OR semiconductor OR chipmaker OR Nvidia OR hyperscaler OR "AI capex" OR "AI infrastructure")'
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 30
+
+  - id: dc_deals_gn
+    name: Google News
+    group: Google News (all publishers)
+    type: google_news
+    query: '("data center" OR "data centers" OR "AI campus") (acquire OR acquisition OR "joint venture" OR financing OR "power purchase" OR PPA OR gigawatt OR "breaks ground" OR lease OR stake)'
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 30
+
+  - id: yahoo_tech_gn
+    name: Yahoo Finance
+    group: News Outlet
+    type: google_news
+    query: 'site:finance.yahoo.com (Nvidia OR AMD OR Broadcom OR TSMC OR Micron OR Microsoft OR Alphabet OR "Amazon Web Services" OR "Meta Platforms" OR Oracle OR CoreWeave OR Vertiv OR Equinix OR "Digital Realty")'
+    require_match: true
+    interval_minutes: 60
+
+  # ───────────── Materials & chemicals ─────────────
+  - id: icis_gn
+    name: ICIS
+    group: Trade Press
+    type: google_news
+    query: 'site:icis.com'
+    require_match: false
+    default_sector: materials/chemicals
+    window: 3d
+    interval_minutes: 60
+
+  - id: cen_gn
+    name: C&EN
+    group: Trade Press
+    type: google_news
+    query: '(site:cen.acs.org OR site:chemweek.com OR site:chemanalyst.com)'
+    require_match: true
+    publisher_from_feed: true
+    window: 3d
+    interval_minutes: 60
+
+  - id: metals_press_gn
+    name: Google News
+    group: Trade Press
+    type: google_news
+    query: '(site:fastmarkets.com OR site:argusmedia.com OR site:spglobal.com/commodity-insights) (steel OR aluminum OR aluminium OR chemicals OR fertilizer OR ammonia OR cement OR methanol OR polymers)'
+    require_match: true
+    publisher_from_feed: true
+    interval_minutes: 60
+
+  - id: reuters_materials_gn
+    name: Reuters
+    group: News Outlet
+    type: google_news
+    query: 'site:reuters.com (chemical OR chemicals OR fertilizer OR potash OR steel OR steelmaker OR aluminum OR aluminium OR cement OR "industrial gases")'
+    require_match: true
+    interval_minutes: 30
+
+  - id: wires_materials_gn
+    name: Press Release Wires
+    group: Press Release Wire
+    type: google_news
+    query: '(site:businesswire.com OR site:globenewswire.com OR site:prnewswire.com) (chemical OR chemicals OR fertilizer OR steel OR aluminum OR cement OR aggregates OR packaging OR "industrial gases")'
+    require_match: true
+    interval_minutes: 60
+
+  - id: yahoo_materials_gn
+    name: Yahoo Finance
+    group: News Outlet
+    type: google_news
+    query: 'site:finance.yahoo.com (Dow OR LyondellBasell OR DuPont OR Celanese OR Linde OR "Air Products" OR Nucor OR "Steel Dynamics" OR "Cleveland-Cliffs" OR Alcoa OR "Vulcan Materials" OR "Martin Marietta" OR CRH OR Nutrien OR "CF Industries")'
+    require_match: true
+    interval_minutes: 60
+
+  # ───────────── Industrials ─────────────
+  - id: manufacturing_dive
+    name: Manufacturing Dive
+    group: Trade Press
+    type: rss
+    url: https://www.manufacturingdive.com/feeds/news/
+    require_match: false
+    default_sector: industrials/machinery
+    interval_minutes: 60
+
+  - id: construction_dive
+    name: Construction Dive
+    group: Trade Press
+    type: rss
+    url: https://www.constructiondive.com/feeds/news/
+    require_match: true            # broad (housing, labor...): keep only covered-sector items
+    interval_minutes: 60
+
+  - id: supply_chain_dive
+    name: Supply Chain Dive
+    group: Trade Press
+    type: rss
+    url: https://www.supplychaindive.com/feeds/news/
+    require_match: true
+    interval_minutes: 60
+
+  - id: freightwaves
+    name: FreightWaves
+    group: Trade Press
+    type: rss
+    url: https://www.freightwaves.com/news/feed
+    require_match: false
+    default_sector: industrials/transportation
+    interval_minutes: 60
+
+  - id: enr_gn
+    name: ENR
+    group: Trade Press
+    type: google_news
+    query: 'site:enr.com'
+    require_match: false
+    default_sector: industrials/engineering_construction
+    window: 3d
+    interval_minutes: 60
+
+  - id: defense_press_gn
+    name: Google News
+    group: Trade Press
+    type: google_news
+    query: '(site:defensenews.com OR site:breakingdefense.com OR site:aviationweek.com OR site:theaircurrent.com)'
+    require_match: false
+    default_sector: industrials/aerospace_defense
+    publisher_from_feed: true
+    window: 2d
+    interval_minutes: 60
+
+  - id: prn_auto_transport
+    name: PR Newswire
+    group: Press Release Wire
+    type: rss
+    url: https://www.prnewswire.com/rss/automotive-transportation-latest-news/automotive-transportation-latest-news-list.rss
+    require_match: true
+
+  - id: reuters_industrials_gn
+    name: Reuters
+    group: News Outlet
+    type: google_news
+    query: 'site:reuters.com (Boeing OR Airbus OR "defense contractor" OR Caterpillar OR "GE Vernova" OR Siemens OR "gas turbine" OR transformer OR railroad OR "Union Pacific" OR "Quanta Services" OR "industrial")'
+    require_match: true
+    interval_minutes: 30
+
+  - id: wires_industrials_gn
+    name: Press Release Wires
+    group: Press Release Wire
+    type: google_news
+    query: '(site:businesswire.com OR site:globenewswire.com OR site:prnewswire.com) (aerospace OR defense OR machinery OR "electrical equipment" OR switchgear OR transformer OR "EPC contract" OR railroad OR HVAC)'
+    require_match: true
+    interval_minutes: 60
+
+  - id: yahoo_industrials_gn
+    name: Yahoo Finance
+    group: News Outlet
+    type: google_news
+    query: 'site:finance.yahoo.com ("GE Vernova" OR Eaton OR Caterpillar OR Honeywell OR "GE Aerospace" OR RTX OR "Lockheed Martin" OR Boeing OR "Quanta Services" OR MasTec OR EMCOR OR "Union Pacific" OR "Trane Technologies" OR "Johnson Controls")'
+    require_match: true
+    interval_minutes: 60

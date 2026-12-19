@@ -7,7 +7,7 @@ workers: 8                # feeds fetched in parallel (Google News requests are 
 max_slow_per_run: 32      # most scheduled (15/30/60-min) sources fetched in one run, so they don't all fire together
 english_only: true        # drop headlines written in other languages (false to keep all)
 
-# The SEC requires a contact in the User-Agent of automated requests ("Name email").
+# The SEC requires a contact in the User-Agent of automated requests ("amurti@veriten.com").
 # Replace with your own name and email, or the SEC EDGAR source will be refused.
 sec_user_agent: "Super-Spiked News Signal your-email@example.com"
 

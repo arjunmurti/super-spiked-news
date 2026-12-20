@@ -1371,6 +1371,15 @@ sources:
     window: 2d
     interval_minutes: 60
 
+  - id: la_times_gn
+    name: Los Angeles Times
+    group: News Outlet
+    type: google_news
+    query: 'site:latimes.com'
+    require_match: true            # general newspaper: keep only headlines in covered sectors
+    window: 2d
+    interval_minutes: 60
+
   - id: heatmap_gn                   # Heatmap's own feed refuses automated readers, so via Google News
     name: Heatmap
     group: Trade Press

@@ -46,6 +46,9 @@ exclude_patterns:
   - "fact\\.mr"
   - "data bridge market"
   - "allied market research"
+  # company quote pages, e.g. "Exxon Mobil Corp (XOM.N) Stock Price & Latest News | Reuters"
+  - "(stock|share) price\\s*(&|and)\\s*latest news"
+  - "(stock|share) price,? news (&|and) (analysis|quote)"
   # re-sent copies of earlier releases ("/R E P E A T -- Media advisory ...")
   - "r\\s?e\\s?p\\s?e\\s?a\\s?t\\b\\s*-"
   - "\\br e p e a t\\b"

@@ -1344,6 +1344,33 @@ sources:
     publisher_from_feed: true
     interval_minutes: 60
 
+  - id: calgary_herald_gn
+    name: Calgary Herald
+    group: News Outlet
+    type: google_news
+    query: 'site:calgaryherald.com'
+    require_match: true            # general newspaper: keep only headlines in covered sectors
+    window: 2d
+    interval_minutes: 60
+
+  - id: globe_and_mail_gn
+    name: The Globe and Mail
+    group: News Outlet
+    type: google_news
+    query: 'site:theglobeandmail.com'
+    require_match: true
+    window: 2d
+    interval_minutes: 60
+
+  - id: houston_chronicle_gn
+    name: Houston Chronicle
+    group: News Outlet
+    type: google_news
+    query: 'site:houstonchronicle.com'
+    require_match: true
+    window: 2d
+    interval_minutes: 60
+
   - id: heatmap_gn                   # Heatmap's own feed refuses automated readers, so via Google News
     name: Heatmap
     group: Trade Press

@@ -37,7 +37,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 ET = ZoneInfo("America/New_York")
 TOPIC_LABELS = {"ma": "M&A", "capital_markets": "Capital Markets", "earnings": "Earnings",
-                "bankruptcy": "Bankruptcy", "regulatory": "Regulatory"}
+                "bankruptcy": "Bankruptcy", "regulatory": "Regulatory", "climate": "Climate"}
 SECTOR_COLORS = {"oil_gas": "#b8630b", "power": "#1f6feb", "mining": "#7a4fd0", "transition": "#1a8a5a",
                  "investors": "#a1186b", "tech": "#0e7490", "materials": "#9a3412", "industrials": "#475569"}
 

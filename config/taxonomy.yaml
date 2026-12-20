@@ -311,6 +311,27 @@ topics:
       - id: wildfire_storm
         name: Wildfire, Storm Cost & Resilience
         keywords: [wildfire mitigation, wildfire mitigation plan*, wildfire fund, wildfire liability, wildfire legislation, wildfire safety, public safety power shutoff*, psps, storm cost*, storm recovery, storm restoration cost*, storm reserve, securitization, securitize, storm hardening, grid hardening, resiliency plan, resilience plan, undergrounding, vegetation management]
+  - id: climate
+    name: Climate & Environment
+    subtopics:
+      - id: policy
+        name: Climate Policy & Targets
+        keywords: [climate policy, climate pledge*, climate target*, climate goal*, climate plan*, climate law, climate bill, climate action, net zero, net-zero, carbon neutral*, paris agreement, paris climate, cop29, cop30, cop31, cop32, climate summit, climate talks, unfccc, ndc, ndcs, nationally determined contribution*, decarboni*, phase-out, phase out coal, coal phase-out, fossil fuel phase-out, transition away from fossil, climate envoy, climate finance pledge]
+      - id: emissions
+        name: Emissions & Methane
+        keywords: [emissions, emission reduction*, greenhouse gas*, ghg, carbon dioxide, co2, methane, methane leak*, methane fee, methane rule, waste emissions charge, flaring, venting, carbon intensity, scope 1, scope 2, scope 3, emissions target*, emissions data, emissions standard*, tailpipe]
+      - id: carbon_markets
+        name: Carbon Markets & Pricing
+        keywords: [carbon price*, carbon pricing, carbon market*, carbon tax, emissions trading, ets, eu ets, cap-and-trade, cap and trade, rggi, carbon credit*, carbon offset*, cbam, carbon border, border adjustment, voluntary carbon market, article 6, removal credit*, 45q credit]
+      - id: science_weather
+        name: Climate Science & Extreme Weather
+        keywords: [global warming, climate change, warming, hottest year, record heat, heatwave*, heat wave*, extreme weather, drought*, flooding, floods, hurricane*, typhoon*, cyclone*, wildfire*, sea level*, ice sheet*, el nino, el niño, la nina, la niña, climate scientist*, climate science, climate report, ipcc, temperature record*]
+      - id: environment
+        name: Environment, Water & Nature
+        keywords: [environmental review, environmental impact, environmental group*, environmentalist*, nepa, endangered species, biodiversity, deforestation, forest*, wetland*, water rights, water use, water scarcity, wastewater, produced water, pollution, air quality, air pollution, pfas, toxic, contamination, oil spill*, chemical spill*, cleanup, superfund, environmental justice, sierra club, earthjustice, greenpeace, natural resources defense council, nrdc, environmental defense fund]
+      - id: esg_finance
+        name: ESG & Climate Finance
+        keywords: [esg, sustainability report*, sustainable finance, climate finance, green bond*, sustainability-linked, transition finance, transition plan*, climate disclosure*, climate risk*, net-zero banking, net zero banking, nzba, gfanz, climate alliance*, anti-esg, greenwashing, shareholder climate, climate resolution*, issb, tcfd, csrd]
   - id: other
     name: Other
     subtopics:

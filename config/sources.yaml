@@ -1276,6 +1276,74 @@ sources:
     window: 3d
     interval_minutes: 60
 
+  - id: carbon_brief                 # verified 20 Dec 2026
+    name: Carbon Brief
+    group: Trade Press
+    type: rss
+    url: https://www.carbonbrief.org/feed/
+    require_match: false
+    default_sector: transition/general
+    default_topic: climate/policy
+    interval_minutes: 60
+
+  - id: axios_gn                     # Axios blocks automated readers, so via Google News
+    name: Axios
+    group: News Outlet
+    type: google_news
+    query: 'site:axios.com (energy OR oil OR gas OR power OR electricity OR utility OR utilities OR grid OR climate OR nuclear OR solar OR "data center" OR "data centers" OR chips OR semiconductor OR mining OR FERC OR EPA)'
+    require_match: true
+    interval_minutes: 30
+
+  - id: politico_gn
+    name: Politico
+    group: News Outlet
+    type: google_news
+    query: '(site:politico.com OR site:politico.eu) (energy OR oil OR gas OR power OR electricity OR utility OR grid OR climate OR nuclear OR "data center" OR FERC OR EPA OR permitting OR "tax credit")'
+    require_match: true
+    interval_minutes: 30
+
+  - id: iea_news                     # IEA has no RSS: reads the news page (links look like /news/<slug>)
+    name: IEA
+    group: Government & Regulators
+    type: html
+    url: https://www.iea.org/news
+    item_selector: 'a[href^="/news/"], a[href^="https://www.iea.org/news/"]'
+    date_from_text: true
+    timezone: Europe/Paris
+    require_match: false
+    default_sector: transition/general
+    interval_minutes: 120
+
+  - id: iea_gn                       # backup in case IEA's page layout changes; duplicates are merged
+    name: IEA
+    group: Government & Regulators
+    type: google_news
+    query: 'site:iea.org'
+    require_match: false
+    default_sector: transition/general
+    window: 3d
+    interval_minutes: 120
+
+  - id: opec_gn
+    name: OPEC
+    group: Government & Regulators
+    type: google_news
+    query: 'site:opec.org'
+    require_match: false
+    default_sector: oil_gas/upstream
+    window: 3d
+    interval_minutes: 120
+
+  - id: opec_news_gn
+    name: Google News
+    group: Government & Regulators
+    type: google_news
+    query: '("OPEC+" OR "OPEC Secretariat" OR "OPEC Monthly Oil Market Report" OR MOMR) (meeting OR production OR output OR quota OR forecast OR demand OR statement)'
+    require_match: false
+    default_sector: oil_gas/upstream
+    publisher_from_feed: true
+    interval_minutes: 60
+
   - id: heatmap_gn                   # Heatmap's own feed refuses automated readers, so via Google News
     name: Heatmap
     group: Trade Press
